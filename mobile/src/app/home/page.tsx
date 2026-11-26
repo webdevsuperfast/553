@@ -74,15 +74,21 @@ function useBursts() {
 function Tile({ x, y, w, h, from, to, label, onClick, href, children, sweepDelay = 0 }: { x: number; y: number; w: number; h: number; from: string; to: string; label: string; onClick?: () => void; href?: string; children: ReactNode; sweepDelay?: number }) {
   const toStage = useToStage();
   const { fire, layer } = useBursts();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const tileRef = useRef<HTMLElement | null>(null);
 
   const local = (e: { clientX: number; clientY: number }) => {
     const p = toStage(e.clientX, e.clientY);
     return { lx: p.x - x, ly: p.y - y };
   };
+  const setTilt = (rx: number, ry: number) => {
+    const el = tileRef.current;
+    if (!el) return;
+    el.style.setProperty('--rx', `${rx}deg`);
+    el.style.setProperty('--ry', `${ry}deg`);
+  };
   const onMove = (e: ReactPointerEvent) => {
     const { lx, ly } = local(e);
-    setTilt({ rx: (0.5 - ly / h) * 10, ry: (lx / w - 0.5) * 12 });
+    setTilt((0.5 - ly / h) * 10, (lx / w - 0.5) * 12);
   };
   const onDown = (e: ReactPointerEvent) => {
     const { lx, ly } = local(e);
@@ -114,10 +120,11 @@ function Tile({ x, y, w, h, from, to, label, onClick, href, children, sweepDelay
   const props = {
     'aria-label': label,
     className: 'lx-tile lx-spring absolute block touch-manipulation',
-    style: { ...springStyle(label, 3.2, 1.4), left: x, top: y, width: w, height: h, ['--rx' as string]: `${tilt.rx}deg`, ['--ry' as string]: `${tilt.ry}deg` },
+    ref: (node: HTMLElement | null) => { tileRef.current = node; },
+    style: { ...springStyle(label, 3.2, 1.4), left: x, top: y, width: w, height: h },
     onPointerMove: onMove,
     onPointerDown: onDown,
-    onPointerLeave: () => setTilt({ rx: 0, ry: 0 }),
+    onPointerLeave: () => setTilt(0, 0),
   };
 
   return href ? (

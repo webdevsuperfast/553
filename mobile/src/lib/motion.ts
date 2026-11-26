@@ -36,20 +36,34 @@ export function motionPref(): MotionPref {
   return v === 'on' || v === 'off' ? v : 'auto';
 }
 
-/** The player picked a level (Settings → Motion Effects); otherwise it is the default, High. */
+/** The player picked a level (Settings → Motion Effects); otherwise this device chooses the default. */
 export function qualityChosen(): boolean {
   const q = read(QUALITY_KEY);
   return q === 'low' || q === 'medium' || q === 'high';
 }
 
+/** Device-safe default when the player has not chosen a quality level. */
+function deviceQuality(): Quality {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'high';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'low';
+
+  const coarse = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  const cores = navigator.hardwareConcurrency ?? 8;
+  return coarse || memory <= 4 || cores <= 4 ? 'medium' : 'high';
+}
+
 /**
- * The quality level in effect now: the level the player picked, else High (on every device). Only
- * the older explicit "motion off" choice still means Low.
+ * The quality level in effect now: an explicit player choice wins, then the older explicit
+ * motion on/off choice, otherwise the device's reduced-motion and performance capabilities.
  */
 export function quality(): Quality {
   const q = read(QUALITY_KEY);
   if (q === 'low' || q === 'medium' || q === 'high') return q;
-  return motionPref() === 'off' ? 'low' : 'high';
+  const legacy = motionPref();
+  if (legacy === 'off') return 'low';
+  if (legacy === 'on') return 'high';
+  return deviceQuality();
 }
 
 /** Forget a level this device stored without the player choosing it: the device decides again. */
@@ -103,14 +117,14 @@ export function setMotionPref(p: MotionPref): void {
   apply();
 }
 
-/** Keeps <html data-motion / data-quality> in sync with the device setting while the app runs. */
+/** Keeps <html data-motion / data-quality> in sync with device preference changes while the app runs. */
 export function useMotionSync(): void {
   useEffect(() => {
     apply();
     if (typeof window.matchMedia !== 'function') return undefined;
-    const q = window.matchMedia('(prefers-reduced-motion: reduce)');
-    q.addEventListener('change', apply);
-    return () => q.removeEventListener('change', apply);
+    const queries = ['(prefers-reduced-motion: reduce)', '(pointer: coarse)'].map((query) => window.matchMedia(query));
+    queries.forEach((q) => q.addEventListener('change', apply));
+    return () => queries.forEach((q) => q.removeEventListener('change', apply));
   }, []);
 }
 

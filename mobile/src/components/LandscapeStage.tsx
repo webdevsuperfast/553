@@ -31,7 +31,7 @@ export default function LandscapeStage({ background, children }: { background: R
   }, []);
 
   if (!vp) {
-    return <div className="fixed inset-0 bg-[#1f9ae8]" />;
+    return <div className="fixed inset-0 bg-[#0d0524]" />;
   }
 
   const portrait = vp.h > vp.w;
@@ -47,7 +47,7 @@ export default function LandscapeStage({ background, children }: { background: R
   };
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#1f9ae8]">
+    <div className="fixed inset-0 overflow-hidden bg-[#0d0524]">
       <div
         className="absolute left-1/2 top-1/2"
         style={{ width: W, height: H, transform: `translate(-50%, -50%) rotate(${portrait ? 90 : 0}deg)` }}

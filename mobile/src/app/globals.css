@@ -266,7 +266,9 @@ body {
 .lx-tile {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) scale(var(--s, 1));
   transition: transform .25s cubic-bezier(.2,1.4,.4,1), filter .25s;
-  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lx-tile { will-change: transform; }
 }
 .lx-tile:hover { --lift: -8px; filter: brightness(1.08) saturate(1.1); }
 .lx-tile:active { --s: .95; --lift: 4px; filter: brightness(1.15); transition-duration: .08s; }
@@ -537,10 +539,63 @@ body {
 @keyframes rv-shake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 2px; } 40% { translate: 5px -3px; } 60% { translate: -4px 3px; } 80% { translate: 3px -2px; } }
 :root[data-motion='reduce'] [class*='rv-'] { animation: none !important; transition: none !important; }
 
-/* Medium motion quality (Settings → Motion Effects): game animations stay, ambient decoration loops
-   (sparkles, rim shimmer, shine sweeps, petals) stop. Low quality = data-motion="reduce" above. */
-:root[data-quality='medium'] .lx-fleck, :root[data-quality='medium'] .lx-dot, :root[data-quality='medium'] .lx-sheen::after, :root[data-quality='medium'] .lx-gold::after, :root[data-quality='medium'] .lx-rim, :root[data-quality='medium'] .lx-text-shine, :root[data-quality='medium'] .lx-gloss::after, :root[data-quality='medium'] .tb-petal { animation: none !important; }
-:root[data-quality='medium'] .lx-fleck, :root[data-quality='medium'] .lx-dot, :root[data-quality='medium'] .tb-petal { opacity: 0; }
+/* Medium motion quality (Settings → Motion Effects): game and reveal animations stay, but all
+   continuous ambient decoration stops. This removes persistent repaint/filter/SMIL work. Low
+   quality still removes every animation via data-motion="reduce" above. */
+:root[data-quality='medium'] .lx-fleck,
+:root[data-quality='medium'] .lx-dot,
+:root[data-quality='medium'] .lx-sheen::after,
+:root[data-quality='medium'] .lx-gold::after,
+:root[data-quality='medium'] .lx-rim,
+:root[data-quality='medium'] .lx-text-shine,
+:root[data-quality='medium'] .lx-text-glow,
+:root[data-quality='medium'] .lx-gloss::after,
+:root[data-quality='medium'] .lx-gold,
+:root[data-quality='medium'] .gold-rim,
+:root[data-quality='medium'] .gold-rim::after,
+:root[data-quality='medium'] .lx-bob,
+:root[data-quality='medium'] .lx-bob-slow,
+:root[data-quality='medium'] .lx-sway,
+:root[data-quality='medium'] .lx-sway-card,
+:root[data-quality='medium'] .lx-coin,
+:root[data-quality='medium'] .lx-twinkle,
+:root[data-quality='medium'] .lx-twinkle-soft,
+:root[data-quality='medium'] .lx-spin,
+:root[data-quality='medium'] .lx-wave,
+:root[data-quality='medium'] .lx-nudge,
+:root[data-quality='medium'] .lx-wiggle,
+:root[data-quality='medium'] .lx-ring,
+:root[data-quality='medium'] .lx-glint,
+:root[data-quality='medium'] .lx-glow,
+:root[data-quality='medium'] .lx-drift,
+:root[data-quality='medium'] .lx-drift-rev,
+:root[data-quality='medium'] .lx-sea,
+:root[data-quality='medium'] .lx-palm,
+:root[data-quality='medium'] .lx-pulse-dot,
+:root[data-quality='medium'] .lx-breathe,
+:root[data-quality='medium'] .lx-shimmer,
+:root[data-quality='medium'] .lx-sweep,
+:root[data-quality='medium'] .lx-spring,
+:root[data-quality='medium'] .lx-spring-icon,
+:root[data-quality='medium'] .lx-spring-soft,
+:root[data-quality='medium'] .sp-card-selected::after,
+:root[data-quality='medium'] .tb-swing,
+:root[data-quality='medium'] .tb-sway-soft,
+:root[data-quality='medium'] .tb-winner,
+:root[data-quality='medium'] .tb-clover,
+:root[data-quality='medium'] .cs-free,
+:root[data-quality='medium'] .cs-plus,
+:root[data-quality='medium'] .cs-start-glow,
+:root[data-quality='medium'] .og-rays,
+:root[data-quality='medium'] .og-float,
+:root[data-quality='medium'] .og-twinkle,
+:root[data-quality='medium'] .og-claim,
+:root[data-quality='medium'] .tb-petal { animation: none !important; }
+:root[data-quality='medium'] .lx-fleck,
+:root[data-quality='medium'] .lx-dot,
+:root[data-quality='medium'] .lx-gold::after,
+:root[data-quality='medium'] .lx-rim,
+:root[data-quality='medium'] .tb-petal { opacity: 0; }
 
 /* Card drag (components/table/useCardDrag.tsx): the lifted card rises and casts a deeper shadow —
    its size never changes. */
