@@ -123,7 +123,7 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
       className={`relative h-[60px] w-[150px] shrink-0 rounded-full border-[4px] transition-colors ${on ? 'border-[#9cf08a] bg-gradient-to-b from-[#3fd04f] to-[#138a24] shadow-[0_5px_0_#0b5e18]' : 'border-[#e3cfb5] bg-gradient-to-b from-[#c9b49b] to-[#9a8268] shadow-[0_5px_0_#6b5640]'}`}
     >
       <span className={`absolute top-1/2 -translate-y-1/2 font-display text-[27px] font-black text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.3)] ${on ? 'left-[16px]' : 'right-[16px]'}`}>{on ? 'ON' : 'OFF'}</span>
-      <span className={`absolute top-1/2 h-[46px] w-[46px] -translate-y-1/2 rounded-full bg-gradient-to-b from-white to-[#dcdcdc] shadow-[0_3px_4px_rgb(0_0_0/0.35)] transition-all ${on ? 'left-[92px]' : 'left-[4px]'}`} />
+      <span className={`absolute left-[4px] top-1/2 h-[46px] w-[46px] -translate-y-1/2 rounded-full bg-gradient-to-b from-white to-[#dcdcdc] shadow-[0_3px_4px_rgb(0_0_0/0.35)] transition-transform ${on ? 'translate-x-[88px]' : 'translate-x-0'}`} />
     </button>
   );
 }

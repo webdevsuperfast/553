@@ -136,8 +136,7 @@ export default function ArrangeHands({
 
       const ghost = ghostRef.current;
       if (ghost) {
-        ghost.style.left = `${d.x}px`;
-        ghost.style.top = `${d.y}px`;
+        ghost.style.transform = `translate3d(${d.x}px, ${d.y}px, 0) translate(-50%, -50%) rotate(6deg)`;
       }
     };
 
@@ -348,7 +347,7 @@ export default function ArrangeHands({
       </GameButton>
 
       {drag?.moving && (
-        <div ref={ghostRef} className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rotate-6 drop-shadow-[0_10px_16px_rgb(0_0_0/0.5)]" style={{ left: drag.x, top: drag.y }}>
+        <div ref={ghostRef} className="pointer-events-none fixed left-0 top-0 z-50 drop-shadow-[0_10px_16px_rgb(0_0_0/0.5)] will-change-transform" style={{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0) translate(-50%, -50%) rotate(6deg)` }}>
           <PlayingCard code={drag.card} />
           {drag.from === 'hand' && selected.includes(drag.card) && selected.length > 1 && (
             <span className="absolute -right-2 -top-2 rounded-full bg-candy-500 px-1.5 font-display text-xs font-black">{selected.length}</span>

@@ -423,7 +423,8 @@ at `/settings/`, whose Close returns to `/home/`; signed-in devices moved to `/s
 - **Motion Effects:** Low / Medium / High (`lib/motion.ts` → `<html data-quality>` + `data-motion`).
   Low = no animations (same as reduced motion: deal / reveal shows skipped, CSS animations off);
   Medium = game animations without travelling card shadows, with half the explosion particles and no
-  screen shake, ambient sparkle / shine / petal loops off; High = everything. Before a level is chosen
+  screen shake, ambient sparkle / shine / petal loops off; High = all game / reveal effects and ambient
+  decoration, with gold-frame shine composited as a transform instead of repainting every frame. Before a level is chosen
   the older auto/on/off choice decides (auto follows the device's reduce-motion setting).
 - **Saved with the account:** `users.preferences` JSON (`bgm`, `sfx`, `motion`; defaults on / on /
   high), `GET|PUT /api/v1/profile/preferences`, also returned as `user.preferences` by `auth/me` and
@@ -2059,14 +2060,14 @@ Measured first (local XAMPP, warm OPcache-less CLI), then fixed what the numbers
 - The lobby list and waiting-room subscriptions no longer leak when the screen closes before the socket connects.
 - **Waiting-room countdown polls once a second** (it was every 0.4 s, about 150 requests a minute, over the 120/minute API limit, so players were refused right at match start), plus one look right as the countdown ends.
 - Home's balance count-up re-renders only the wallet badges, not the whole screen each frame. Home and the resume-match check share one `/tables/current` request.
-
+- High-mode gold frames keep a static gradient and cross it with one transform-only gloss. This removes `background-position` and masked custom-property repaint from every gold card frame.
 **Web app:**
 - Test files are excluded from the page bundle (a stale test chunk had been built).
 - ApexCharts (~1 MB) loads on demand inside the chart component, so admin pages render before the chart library arrives.
 
 **Not changed:**
 - Mobile assets are already small (880 KB, all WebP).
-- The always-on decorative CSS loops (gold shimmer, rotating rims, glow pulses) animate paint-heavy properties. They need on-device profiling to judge, and the existing Medium / Low motion quality settings already switch them off.
+- Remaining decorative CSS loops (SVG artwork motion, glow filters and standalone rim orbits) still animate each frame. The existing Medium / Low motion quality settings switch them off.
 
 Tests: `mobile/src/lib/useTable.test.ts` (refresh merging; per-second rendering); the Lucky Hand unit test checks no card is used twice.
 
@@ -2091,6 +2092,18 @@ Method: headless Chrome over the DevTools protocol with GPU compositing on, a ph
 - *The picker's backdrop blur.* No difference.
 
 **What works without code changes:** the existing Motion Effects settings. Medium nearly doubles the frame rate on slow phones; Low reaches 35–56 fps.
+
+### High gold frames: Android emulator (2026-11-28)
+
+Profiled the same dealt Single Player hand on `Medium_Phone_API_36.1` at High. Baseline: 77 running animations, 36 frames in 5.02 s (about 7.2 fps), 136 ms mean rAF interval; Android `gfxinfo` reported 45/48 janky frames (93.75%). Thirteen gold frames were repainting every frame: a `background-position` shimmer plus a masked conic gradient driven by a registered custom property.
+
+Gold frames now keep the original static gradient and use one transform-only sheen (`.lx-sweep`); standalone rim glints keep their orbit. All SVG, glow, petal, deal / reveal and one-shot game effects remain. Final High sample: 64 running animations, 302 frames in 5 s (about 60.4 fps), 16.668 ms mean / 16.8 ms p95 rAF interval, 1/301 intervals over 25 ms; Android `gfxinfo` reported 11/294 janky frames (3.74%). Emulator evidence, not physical-device proof.
+
+### Home touch High: second responsiveness pass (2026-11-28)
+
+Android Home at High still averaged 39.197 ms per frame with 151 animations, despite the Single Player table fix. Touch High now scopes the Home background through `.home-stage` and keeps its continuous scene loops, glitter, gloss pseudo-elements and filter glints static. Tile spring, character sway/bob and coin motion remain. Desktop and the game table are unchanged.
+
+Final installed sample: 31 running animations, 921 DOM nodes, 16.369 ms mean / 16.7 ms p95 rAF interval, 16.8 ms maximum, 0/149 intervals over 25 ms. The real Single Player tap opened the tier picker; no page errors. Browser-visible images were already WebP, so asset conversion was not part of this fix. Emulator evidence, not physical-device proof.
 
 ### Motion Effects default: Medium on weak phones (2026-11-26)
 

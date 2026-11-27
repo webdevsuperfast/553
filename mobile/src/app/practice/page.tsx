@@ -869,7 +869,7 @@ export default function Practice() {
               {hand.map((c, i) => {
                 const on = picked.includes(c);
                 return (
-                  <span key={c} data-card={c} onPointerDown={bindDrag(c)} className={`absolute touch-none transition-[left] ${dragging === c ? 'opacity-0' : ''}`} style={{ left: i * Math.min(56, 420 / Math.max(hand.length - 1, 1)), top: 8 }}>
+                  <span key={c} data-card={c} onPointerDown={bindDrag(c)} className={`absolute left-0 top-2 touch-none transition-transform ${dragging === c ? 'opacity-0' : ''}`} style={{ transform: `translate3d(${i * Math.min(56, 420 / Math.max(hand.length - 1, 1))}px, 0, 0)` }}>
                     <PlayingCard
                       code={c}
                       selected={on}
